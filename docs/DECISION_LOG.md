@@ -27,8 +27,7 @@ The user is a data or operations manager at a property company who receives list
 
 ## What broke
 
-_Hosting notes are added after deployment._
-
+- The first deploy failed. A bundle setting in `vercel.json` made Vercel look for functions in an `api` folder this app does not have. Naming the framework (`fastapi`) and removing that setting fixed it.
 - Pressing Enter after typing a price approved the suggestion instead of saving the typed value, because the browser uses the first button in a form. Suggestions now have their own form.
 - The original rows showed their columns in a shuffled order. Postgres `jsonb` does not keep key order, so the column is now `json`.
 
