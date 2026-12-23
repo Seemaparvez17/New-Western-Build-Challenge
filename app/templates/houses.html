@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Houses{% endblock %}
+{% block main %}
+<h1>Houses</h1>
+<form class="actions" method="get"><label for="q">Find</label><input id="q" name="q" value="{{ q }}" placeholder="Address, city or ZIP" type="search">
+<label for="s">Show</label><select id="s" name="status"><option value="">All</option>{% for id, name in STATUS.items() %}<option value="{{ id }}" {{ "selected" if id == status }}>{{ name }} ({{ statuses[id] }})</option>{% endfor %}</select><button class="main">Search</button></form>
+<div class="actions"><a class="button" href="/export.csv">Download clean houses</a><a class="button plain" href="/export.csv?everything=true">Download all, with status</a></div>
+<section class="card">{% if houses %}<p class="quiet">{{ total }} house{{ "s" if total != 1 }}{% if total > houses|length %}, showing the first {{ houses|length }}{% endif %}</p>
+<table class="stack"><thead><tr><th>Address</th><th>City</th><th>ZIP</th><th class="n">Price</th><th class="n">Beds / baths / sq ft</th><th class="n">Rows</th><th>Status</th></tr></thead><tbody>
+{% for h in houses %}<tr><th scope="row"><a href="/houses/{{ h.id }}">{{ h.address }}</a></th><td data-l="City">{{ h.city }}, {{ h.state }}</td><td data-l="ZIP">{{ show("zip", h["values"].zip) }}</td><td class="n" data-l="Price">{{ show("list_price", h["values"].list_price) }}</td>
+<td class="n" data-l="Beds / baths / sq ft">{{ show("beds", h["values"].beds) }} / {{ show("baths", h["values"].baths) }} / {{ show("sqft", h["values"].sqft) }}</td><td class="n" data-l="Rows">{{ h.rows|length }}</td><td data-l="Status"><span class="tag {{ h.status }}">{{ STATUS[h.status] }}</span></td></tr>{% endfor %}</tbody></table>
+{% else %}<p>No houses match. Clear the search, or <a href="/import">import a file</a>.</p>{% endif %}</section>
+{% endblock %}

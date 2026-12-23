@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}{{ item.filename }}{% endblock %}
+{% block main %}
+{% set preview = item.status == "staged" %}
+{% if again %}<div class="message ask"><p>This exact file was already uploaded, so we opened it instead of importing it twice.</p></div>{% endif %}
+<h1>{% if preview %}Preview: {% endif %}{{ item.filename }}</h1>
+<p class="quiet">Uploaded by {{ item.created_by }}, {{ item.created_at|when }}</p>
+{% if not report %}<div class="message ask"><p>This import was {{ item.status }}. Its rows are kept, but they do not affect live data.</p></div>
+{% else %}
+{% if report.poor %}<div class="message bad" role="alert"><p><b>This file is much worse than usual.</b> It scores {{ "%.0f"|format(report.score) }} of 100, and your live data scores {{ "%.0f"|format(report.usual) }}. Consider asking the sender for a new file.</p></div>{% endif %}
+<div class="flow">
+  <div><b>{{ item.row_count }}</b>rows arrived</div>
+  <div><b>{{ report.houses }}</b>houses: {{ report.new_houses }} {{ "new" if preview else "in this file" }}{% if preview %}, {{ report.known_houses }} already live{% endif %}</div>
+  <div class="good"><b>{{ report.table|sum(attribute="auto") }}</b>values fixed by a rule</div>
+  <div class="ask"><b>{{ report.questions }}</b>question{{ "s" if report.questions != 1 }} for a person</div>
+</div>
+{% if preview %}<div class="actions"><form method="post" action="/imports/{{ item.id }}/add"><button class="main">Add to live data</button></form>
+<form method="post" action="/imports/{{ item.id }}/discard"><button class="plain">Discard</button></form><span class="quiet">You can undo an import later.</span></div>
+{% else %}<div class="actions"><a class="button main" href="/review">Review questions</a><form method="post" action="/imports/{{ item.id }}/undo"><button class="plain">Undo this import</button></form></div>{% endif %}
+{% if item.ignored_columns %}<div class="message ask"><p>We did not recognise these columns, so they are kept with the original rows but not used: {{ item.ignored_columns|join(", ") }}.</p></div>{% endif %}
+{% if report.rejected %}<section class="card"><h2>{{ report.rejected|length }} row{{ "s" if report.rejected|length != 1 }} could not be used</h2><table class="stack"><thead><tr><th>Row</th><th>Address received</th><th>Why</th></tr></thead><tbody>{% for r in report.rejected[:50] %}<tr><th>{{ r.label }} (line {{ r.number }})</th><td data-l="Address received">{{ r.raw.address or "blank" }}</td><td data-l="Why">{{ r.rejected }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if report.price_moves %}<section class="card"><h2>Prices this file would change</h2><table class="stack"><thead><tr><th>House</th><th class="n">Live now</th><th class="n">After import</th></tr></thead><tbody>{% for m in report.price_moves[:100] %}<tr><th>{{ m.house.key }}</th><td class="n" data-l="Live now">{{ show("list_price", m.old) if m.old else "No price" }}</td><td class="n" data-l="After import">{{ show("list_price", m.new) if m.new else "Needs a decision" }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+<section class="card"><h2>What we found and what {{ "would become" if preview else "became" }} of it</h2>{% with table = report.table %}{% include "_problems.html" %}{% endwith %}</section>
+<section class="card"><h2>Quality by source in this file</h2>{% with sources = report.sources %}{% include "_sources.html" %}{% endwith %}</section>
+{% endif %}
+{% endblock %}

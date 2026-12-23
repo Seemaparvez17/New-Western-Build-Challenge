@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Import{% endblock %}
+{% block main %}
+<h1>Import a file</h1>
+<p>You will see a preview first. Live data changes only when you choose to add the file.</p>
+{% if error %}<div class="message bad" role="alert"><p>{{ error }}</p></div>{% endif %}
+<section class="card"><form method="post" action="/import" enctype="multipart/form-data">
+  <label for="file"><b>CSV file</b></label><p class="small quiet">It needs columns for address, city, state and list price. Up to 4 MB and 5,000 rows.</p>
+  <div class="actions"><input type="file" id="file" name="file" accept=".csv,text/csv" required><button class="main">Preview this file</button></div></form></section>
+<section class="card"><h2>No file handy?</h2><p>The first sample is the messy file from the challenge. The second is a later delivery with different mistakes, which shows whether each source is improving.</p>
+<div class="actions">{% for id, name in [("messy", "Preview the challenge file"), ("followup", "Preview the follow-up file")] %}<form method="post" action="/import"><input type="hidden" name="sample" value="{{ id }}"><button>{{ name }}</button></form>{% endfor %}</div></section>
+{% if imports %}<section class="card"><h2>Past imports</h2><table class="stack"><thead><tr><th>File</th><th class="n">Rows</th><th>When</th><th>By</th><th>State</th></tr></thead><tbody>
+{% for i in imports %}<tr><th scope="row"><a href="/imports/{{ i.id }}">{{ i.filename }}</a></th><td class="n" data-l="Rows">{{ i.row_count }}</td><td data-l="When">{{ i.created_at|when }}</td><td data-l="By">{{ i.created_by }}</td>
+<td data-l="State"><span class="tag {{ i.status }}">{{ {"staged": "Preview", "live": "Live", "undone": "Undone", "discarded": "Discarded"}[i.status] }}</span></td></tr>{% endfor %}</tbody></table>
+<details><summary>Start over</summary><p>This undoes every import and every decision so you can begin with an empty app. Nothing is deleted, and the activity list keeps the record.</p><form method="post" action="/start-over"><button class="plain">Undo everything</button></form></details></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block main %}
+{% if not live %}
+<h1>Turn messy property files into listings you can trust</h1>
+<p>Import a file to see what arrived, what was fixed, and what needs your decision. Nothing goes live until you have seen a preview.</p>
+<div class="actions"><form method="post" action="/import"><input type="hidden" name="sample" value="messy"><button class="main">Try it with the sample file</button></form>
+<a class="button" href="/import">Import your own CSV</a></div>
+{% else %}
+{% set open = result.issues|length %}{% set usable = statuses.ready + statuses.gaps %}
+<h1>{{ usable }} of {{ result.houses|length }} houses are ready to use</h1>
+<p>{% if statuses.held %}{{ statuses.held }} {{ "is" if statuses.held == 1 else "are" }} held back until someone confirms the price. {% endif %}{% if statuses.excluded %}{{ statuses.excluded }} left out by a reviewer. {% endif %}{% if open %}Other open questions leave a blank in the clean file, never a guess.{% else %}There are no open questions.{% endif %}</p>
+<div class="flow">
+  <div><b>{{ result.rows|length }}</b>rows arrived in {{ live|length }} file{{ "s" if live|length != 1 }}</div>
+  <div><b>{{ repeats }}</b>repeat rows merged into {{ result.houses|length }} houses</div>
+  <div class="good"><b>{{ fixed }}</b>values fixed by a rule</div>
+  <div class="ask"><b>{{ open }}</b>question{{ "s" if open != 1 }} for a person</div>
+</div>
+<div class="actions">{% if open %}<a class="button main" href="/review">{% if piles.prices %}Start with {{ piles.prices|length }} price question{{ "s" if piles.prices|length != 1 }}{% else %}Review {{ open }} question{{ "s" if open != 1 }}{% endif %}</a>{% endif %}
+<a class="button" href="/export.csv">Download {{ usable }} clean houses</a><a class="button plain" href="/import">Import another file</a></div>
+<section class="card"><h2>Which source to push back on</h2><p class="quiet">Worst first.</p>{% include "_sources.html" %}</section>
+<section class="card"><h2>What we found and what became of it</h2><p><b>Before:</b> {{ result.rows|length }} rows with {{ unusable[0] }} missing or wrong key values. <b>Now:</b> {{ result.houses|length }} houses with {{ unusable[1] }} still blank{% if unusable[1] %}, each waiting for a person or noted on the house{% endif %}.</p>{% include "_problems.html" %}</section>
+{% endif %}
+{% if recent %}<section class="card"><h2>Recent activity</h2><table class="stack"><tbody>{% for a in recent %}<tr><td data-l="When" class="quiet">{{ a.created_at|when }}</td><td data-l="Who">{{ a.actor }}</td><td data-l="What">{{ a.what }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Overview{% endblock %} · Clean Listings</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="icon" href="data:,">
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="/">Clean Listings</a>
+  <nav aria-label="Main">
+    {% for url, name in [("/", "Overview"), ("/import", "Import"), ("/review", "Review"), ("/houses", "Houses"), ("/rules", "Rules")] %}
+    <a href="{{ url }}" {% if path == url or (url != "/" and path.startswith(url)) %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+  <form class="me" method="post" action="/me">
+    <label for="me">Your name</label><input id="me" name="name" value="{{ me if me != 'Guest reviewer' }}" placeholder="Your name" aria-label="Your name" maxlength="40"><button>Save</button>
+  </form>
+</div></header>
+<main>{% block main %}{% endblock %}</main>
+<footer>All listings here are synthetic. After-repair value, repairs and rent are estimates, not facts.</footer>
+</body></html>

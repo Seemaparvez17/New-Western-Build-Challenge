@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Review{% endblock %}
+{% macro note(id) %}<label class="small" for="n-{{ id }}">Note (optional)</label> <input id="n-{{ id }}" name="note" maxlength="300">{% endmacro %}
+{% block main %}
+{% set total = piles.prices|length + piles.facts|length + piles.same|length %}
+<h1>{% if total %}{{ total }} question{{ "s" if total != 1 }} for you{% else %}Nothing left to review{% endif %}</h1>
+<p>{% if total %}These are the cases a rule should not decide. Every answer is recorded with your name and can be undone.{% else %}Every question has an answer. Import a file or download the clean houses.{% endif %}</p>
+{% if error %}<div class="message bad" role="alert"><p>{{ error }}</p></div>{% endif %}
+{% if last %}<div class="message good" role="status"><p>Saved.</p><form method="post" action="/decisions/{{ last.id }}/undo"><button>Undo</button></form></div>{% endif %}
+<nav class="tabs" aria-label="Question type">{% for id, name in [("prices", "Prices, holding a house back"), ("facts", "Missing facts"), ("same", "Possible same house")] %}<a href="/review?pile={{ id }}" {% if id == pile %}aria-current="page"{% endif %}>{{ name }} ({{ piles[id]|length }})</a>{% endfor %}</nav>
+{% if not piles[pile] and total %}<p>This pile is done. Pick another one above.</p>{% endif %}
+
+{% if pile != "same" %}{% for i in piles[pile] %}
+<article class="card" id="{{ i.key }}"><h3>{{ i.title }}</h3><p><a href="/houses/{{ ids[i.house_key] }}">{{ i.house_key }}</a><br>{{ i.why }}</p>
+<table class="stack"><thead><tr><th>Row</th><th>Source</th><th>Received</th><th>Problem</th></tr></thead><tbody>{% for e in i.evidence %}<tr><th>{{ e.row }}</th><td data-l="Source">{{ e.source }}</td><td data-l="Received">{{ e.received or "blank" }}</td><td data-l="Problem">{{ e.reason or "None" }}</td></tr>{% endfor %}</tbody></table>
+{% set n = loop.index %}{% if i.suggestion is not none %}<form class="offer" method="post" action="/review/value"><input type="hidden" name="key" value="{{ i.key }}">
+<p><b>Suggested: {{ show(i.field, i.suggestion) }}.</b> {{ i.suggestion_why }}</p><div class="actions"><button class="main" name="action" value="approve">Approve {{ show(i.field, i.suggestion) }}</button></div></form>{% endif %}
+<form method="post" action="/review/value"><input type="hidden" name="key" value="{{ i.key }}"><div class="actions">
+<label for="v-{{ n }}">{{ "Or enter" if i.suggestion is not none else "Enter" }} {{ LABELS[i.field] if i.field == "zip" else LABELS[i.field]|lower }}</label><input id="v-{{ n }}" name="value" size="9" autocomplete="off">
+{{ note(n) }}<button name="action" value="edit">Save my value</button>
+<button class="plain" name="action" value="reject">{{ "Leave this house out" if i.blocks else "Leave it blank" }}</button></div></form></article>
+{% endfor %}
+{% else %}
+{% if piles.same|length > 1 %}<section class="card"><h2>Decide them all at once</h2><p>If your sources reuse estimates across houses, matching numbers prove little. You can keep every address below as its own house. Suggestions borrowed from look-alikes will disappear.</p><form method="post" action="/review/separate-all"><button>Keep all {{ piles.same|length }} groups separate</button></form></section>{% endif %}
+{% for i in piles.same %}{% set g = loop.index %}
+<article class="card"><h3>{{ i.title }}</h3><p>{{ i.why }}</p>
+<form method="post" action="/review/same-house"><input type="hidden" name="key" value="{{ i.key }}">
+<table class="stack"><thead><tr><th>Address</th><th>Keep this one</th><th>Merge into it</th><th class="n">Rows</th><th>Sources</th><th>Source's ID</th><th class="n">Price</th><th class="n">Beds / baths / sq ft</th></tr></thead><tbody>
+{% for e in i.evidence %}<tr><th scope="row"><a href="/houses/{{ e.id }}">{{ e.address }}</a></th>
+<td data-l="Keep this one"><input type="radio" name="main" value="{{ e.key }}" aria-label="Keep {{ e.address }}" {% if e.key == i.suggestion %}checked{% endif %}></td>
+<td data-l="Merge into it"><input type="checkbox" name="merge" value="{{ e.key }}" aria-label="Merge {{ e.address }}"></td>
+<td class="n" data-l="Rows">{{ e.rows }}</td><td data-l="Sources">{{ e.sources|join(", ") }}</td><td data-l="Source's ID">{{ e.source_ids|join(", ") }}</td><td class="n" data-l="Price">{{ show("list_price", e["values"].list_price) }}</td>
+<td class="n" data-l="Beds / baths / sq ft">{{ show("beds", e["values"].beds) }} / {{ show("baths", e["values"].baths) }} / {{ show("sqft", e["values"].sqft) }}</td></tr>{% endfor %}</tbody></table>
+{% if i.suggestion_why %}<p class="small quiet" style="margin-top:10px">{{ i.suggestion_why }}</p>{% endif %}
+<div class="actions"><button name="action" value="separate" class="main">Different houses, keep all</button><button name="action" value="merge">Merge the ticked addresses</button></div>{{ note("s%s"|format(g)) }}</form></article>
+{% endfor %}{% endif %}
+
+{% if decisions %}<section class="card"><h2>Latest decisions</h2><table class="stack"><thead><tr><th>When</th><th>Who</th><th>Decision</th><th></th></tr></thead><tbody>
+{% for d in decisions %}{% set x = d["data"] %}<tr><td data-l="When">{{ d.created_at|when }}</td><td data-l="Who">{{ d.actor }}</td><td data-l="Decision">
+{% if x.kind == "value" %}{{ x.house_key.split(",")[0] }}: {{ LABELS[x.field] if x.field == "zip" else LABELS[x.field]|lower }} {{ "left blank" if x.action == "reject" else "set to " ~ show(x.field, x.value) }}{% elif x.action == "merge" %}Merged {{ x["keys"]|length - 1 }} into {{ x.into.split(",")[0] }}{% else %}Kept {{ x["keys"]|length }} addresses separate, including {{ x["keys"][0].split(",")[0] }}{% endif %}{% if x.note %} ({{ x.note }}){% endif %}</td>
+<td>{% if d.undone_at %}<span class="quiet">Undone by {{ d.undone_by }}</span>{% else %}<form method="post" action="/decisions/{{ d.id }}/undo"><button class="plain">Undo</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% endblock %}

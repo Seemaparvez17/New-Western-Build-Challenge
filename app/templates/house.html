@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ house.address }}{% endblock %}
+{% macro line(c) %}<tr><th scope="row">{{ LABELS[c.field] }}</th><td data-l="From">{{ c.before or "blank" }}</td><td data-l="To">{{ show(c.field, c.after) }}</td><td data-l="Who">{{ c.actor }}{% if c.origin %}<br><span class="small quiet">{{ c.origin }}</span>{% endif %}</td><td data-l="Why">{{ c.reason }}</td><td data-l="When" class="quiet small">{{ c.at|when }}</td></tr>{% endmacro %}
+{% block main %}
+<p><a href="/houses">All houses</a></p>
+<h1>{{ house.address }}</h1><p>{{ house.city }}, {{ house.state }} {{ house["values"].zip or "" }} <span class="tag {{ house.status }}">{{ STATUS[house.status] }}</span></p>
+{% if house.excluded %}<div class="message bad"><p>{{ house.excluded }}</p></div>{% endif %}
+{% for i in house.issues %}<div class="message {{ 'bad' if i.blocks else 'ask' }}"><p><b>{{ i.title }}.</b> {{ i.why }}</p><a class="button" href="/review?pile={{ 'same' if i.kind == 'same_house' else 'prices' if i.blocks else 'facts' }}">Answer</a></div>{% endfor %}
+<section class="card"><dl class="facts">{% for f in fields %}<div><dt>{{ LABELS[f] }}</dt><dd {% if house["values"][f] is none %}class="blank"{% endif %}>{{ show(f, house["values"][f]) }}</dd></div>{% endfor %}</dl>{% if house.aliases %}<p style="margin-top:14px">Also received as: {{ house.aliases|join("; ") }}</p>{% endif %}</section>
+<section class="card"><h2>History</h2><p class="quiet">How {{ house.rows|length }} row{{ "s" if house.rows|length != 1 }} became this record. Human decisions come first.</p>
+<table class="stack"><thead><tr><th>Field</th><th>From</th><th>To</th><th>Who</th><th>Why</th><th>When</th></tr></thead><tbody>{% for c in history %}{{ line(c) }}{% endfor %}</tbody></table></section>
+<section class="card"><h2>Original rows</h2><p class="quiet">Values exactly as received. These are never edited.</p><div class="scroll"><table><thead><tr><th>Row</th>{% for k in house.rows[0].raw %}<th>{{ k }}</th>{% endfor %}</tr></thead><tbody>{% for r in house.rows %}<tr><td>{{ r.number }}</td>{% for k in house.rows[0].raw %}<td>{{ r.raw.get(k, "") }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

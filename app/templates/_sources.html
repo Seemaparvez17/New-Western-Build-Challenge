@@ -1,0 +1,7 @@
+<table class="stack">
+<thead><tr><th>Source</th><th class="n">Rows</th><th class="n">Quality score</th><th>Since its last file</th><th>Most common problem</th></tr></thead>
+<tbody>{% for s in sources %}<tr><th scope="row">{{ s.source }}</th><td class="n" data-l="Rows">{{ s.history[-1].rows }}</td>
+<td class="n" data-l="Quality score"><span><b>{{ "%.0f"|format(s.now) }}</b> of 100</span></td>
+<td data-l="Since its last file">{% if s.change is none %}<span class="quiet">First file</span>{% elif s.change|abs < 0.5 %}No change{% elif s.change > 0 %}<span class="up">▲ Better by {{ "%.0f"|format(s.change) }}</span>{% else %}<span class="down">▼ Worse by {{ "%.0f"|format(-s.change) }}</span>{% endif %}</td>
+<td data-l="Most common problem">{{ s.worst }}</td></tr>{% endfor %}</tbody></table>
+<p class="small quiet" style="margin-top:10px">The score is the share of key values (address, city, ZIP, beds, baths, square feet, price, date) that arrived usable. Formatting we can fix with certainty does not lower it.</p>

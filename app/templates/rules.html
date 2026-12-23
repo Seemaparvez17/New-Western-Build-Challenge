@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Rules{% endblock %}
+{% block main %}
+<h1>The rules, in plain words</h1>
+<p>A rule may change how a value is written. It may never invent one. When the evidence runs out, a person decides.</p>
+<section class="card"><h2>What happens to each problem</h2><table class="stack"><thead><tr><th>Problem</th><th>What we do</th></tr></thead><tbody>{% for name, action in rules.values() %}<tr><th scope="row">{{ name }}</th><td data-l="What we do">{{ action }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2>When two rows are the same house</h2><p>Rows merge automatically only when the address, city and state match after tidying. The source's own ID is not used, because it is unreliable.</p>
+<p>Different addresses never merge on their own. If they share the same lot size, year built, after-repair value and rent, or differ by a small typo in the street name, we ask. A wrong merge hides a real house. A missed one only shows a house twice.</p></section>
+<section class="card"><h2>Which source wins</h2><p>If rows disagree on the list price, a person decides. For any other field the most common value wins, and a tie goes to the most trusted source.</p>
+<p><b>Building facts:</b> {{ physical|join(", then ") }}.</p><p><b>Listing details:</b> {{ market|join(", then ") }}. A newer file replaces older listing details for the same house.</p></section>
+<section class="card"><h2>What counts as believable</h2><table class="stack"><thead><tr><th>Field</th><th class="n">Lowest</th><th class="n">Highest</th></tr></thead><tbody>{% for f, (low, high) in limits.items() %}<tr><th scope="row">{{ LABELS[f] }}</th><td class="n" data-l="Lowest">{{ show(f, low) }}</td><td class="n" data-l="Highest">{{ show(f, high) if high else "Next year" }}</td></tr>{% endfor %}</tbody></table>
+<p style="margin-top:12px">A price below {{ "%.0f"|format(ratio[0]*100) }}% or above {{ "%.0f"|format(ratio[1]*100) }}% of the after-repair value is also set aside, because a digit has probably been lost or added.</p></section>
+{% endblock %}

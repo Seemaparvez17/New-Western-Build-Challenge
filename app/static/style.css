@@ -1,0 +1,81 @@
+:root {
+  --ink: #17232b; --quiet: #55656f; --line: #d5dde1; --page: #eef2f3; --card: #fff;
+  --brand: #0b5c63; --brand-dark: #08454b;
+  --good: #1c6b3c; --good-bg: #e2f2e7; --ask: #875300; --ask-bg: #fdf0d5; --stop: #a3261d; --stop-bg: #fbe5e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+a { color: var(--brand); }
+h1 { font-size: 1.85rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0 0 4px; }
+h3 { font-size: 1.05rem; margin: 0; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.quiet { color: var(--quiet); } .small { font-size: .875rem; }
+:focus-visible { outline: 3px solid #e39a1b; outline-offset: 2px; }
+
+header { background: var(--ink); color: #fff; }
+header .in { max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+header a { color: #fff; text-decoration: none; }
+.brand { font-weight: 700; font-size: 1.05rem; padding: 8px 0; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; flex: 1; }
+nav a { padding: 8px 11px; border-radius: 6px; }
+nav a:hover { background: #2b3b45; } nav a[aria-current] { background: #fff; color: var(--ink); font-weight: 600; }
+.me { display: flex; gap: 6px; align-items: center; font-size: .875rem; }
+.me input { width: 130px; background: #2b3b45; border-color: #4a5c67; color: #fff; }
+.me input::placeholder { color: #b9c6cd; }
+.me button { background: transparent; border-color: #7d8f99; color: #fff; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 0 0 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+button, .button { font: inherit; font-weight: 600; min-height: 42px; padding: 8px 15px; border-radius: 7px; border: 1px solid var(--brand);
+  background: #fff; color: var(--brand); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+button:hover, .button:hover { background: #e7f1f1; }
+.main { background: var(--brand); color: #fff; } .main:hover { background: var(--brand-dark); }
+.plain { border-color: var(--line); color: var(--ink); }
+input, select { font: inherit; min-height: 42px; padding: 8px 10px; border: 1px solid #8fa0aa; border-radius: 7px; background: #fff; color: var(--ink); max-width: 100%; }
+input[type=checkbox], input[type=radio] { min-height: 0; width: 20px; height: 20px; accent-color: var(--brand); }
+form { margin: 0; }
+
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 20px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.flow > div { padding: 16px 20px; border-left: 1px solid var(--line); } .flow > div:first-child { border-left: 0; }
+.flow b { display: block; font-size: 1.9rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.flow .ask { background: var(--ask-bg); } .flow .good { background: var(--good-bg); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; color: var(--quiet); font-size: .84rem; font-weight: 600; }
+.n { text-align: right; } td.zero { color: #6f7f88; }
+tbody th { font-weight: 500; }
+
+.tag { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .84rem; font-weight: 600; white-space: nowrap; background: #e6ebee; }
+.ready, .live { background: var(--good-bg); color: var(--good); } .gaps, .staged { background: var(--ask-bg); color: var(--ask); }
+.held, .excluded { background: var(--stop-bg); color: var(--stop); }
+.up { color: var(--good); } .down { color: var(--stop); }
+.message { border-radius: 8px; padding: 12px 16px; margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.message p { margin: 0; } .message.good { background: var(--good-bg); } .message.bad { background: var(--stop-bg); } .message.ask { background: var(--ask-bg); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.tabs a { padding: 9px 14px; border: 1px solid var(--line); background: #fff; border-radius: 7px; text-decoration: none; color: var(--ink); }
+.tabs a[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.offer { background: #f1f6f6; border-radius: 8px; padding: 12px 14px; margin: 12px 0; } .offer p { margin: 0; } .offer .actions { margin: 10px 0 0; }
+details { margin-top: 12px; } summary { cursor: pointer; color: var(--brand); font-weight: 600; padding: 6px 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 20px; margin: 8px 0 0; }
+.facts dt { color: var(--quiet); font-size: .84rem; } .facts dd { margin: 0; font-weight: 600; font-size: 1.05rem; }
+.blank { color: var(--ask); }
+footer { max-width: 1080px; margin: 0 auto; padding: 0 20px 40px; color: var(--quiet); font-size: .875rem; }
+
+@media (max-width: 720px) {
+  main { padding: 18px 14px 48px; } h1 { font-size: 1.5rem; } .card { padding: 15px; }
+  header .in { padding: 8px 14px; } nav { flex-basis: 100%; order: 3; } nav a { padding: 9px 7px; font-size: .95rem; }
+  .me { margin-left: auto; } .me input { width: 92px; } .me label { display: none; }
+  .flow { grid-template-columns: 1fr 1fr; } .flow > div { padding: 12px 14px; } .flow > div:nth-child(3) { border-left: 0; }
+  .flow > div:nth-child(n+3) { border-top: 1px solid var(--line); } .flow b { font-size: 1.55rem; }
+  .stack thead { display: none; } .stack tr { display: block; border-top: 1px solid var(--line); padding: 10px 0; }
+  .stack td, .stack th { display: flex; justify-content: space-between; gap: 16px; border: 0; padding: 3px 0; text-align: right; }
+  .stack tbody th { font-weight: 600; text-align: left; }
+  .stack td::before { content: attr(data-l); color: var(--quiet); font-size: .875rem; text-align: left; flex-shrink: 0; }
+  .stack td.zero { display: none; }
+  .actions button, .actions .button { flex: 1 1 auto; justify-content: center; }
+}

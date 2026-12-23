@@ -1,0 +1,4 @@
+<table class="stack">
+<thead><tr><th>Problem</th><th class="n">Found</th><th class="n">Fixed by a rule</th><th class="n">Decided by a person</th><th class="n">Waiting for a person</th><th class="n">Left blank</th></tr></thead>
+<tbody>{% for line in table %}<tr><th scope="row">{{ line.name }}</th>
+{% for k, l in [("found", "Found"), ("auto", "Fixed by a rule"), ("person", "Decided by a person"), ("waiting", "Waiting for a person"), ("blank", "Left blank")] %}<td class="n {{ 'zero' if not line[k] }}" data-l="{{ l }}">{{ line[k] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
